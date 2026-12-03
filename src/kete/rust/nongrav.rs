@@ -17,7 +17,12 @@ use pyo3::{pyclass, pymethods, PyResult};
 /// Yarkovsky effect, see :py:meth:`NonGravModel.new_asteroid`, which is a convenience
 /// function over the :py:meth:`NonGravModel.new_comet` method, but with 1/r^2 falloff.
 ///
-#[pyclass(frozen, module = "kete.propagation", name = "NonGravModel")]
+#[pyclass(
+    frozen,
+    from_py_object,
+    module = "kete.propagation",
+    name = "NonGravModel"
+)]
 #[derive(Debug, Clone)]
 pub struct PyNonGravModel(pub NonGravModel);
 

@@ -9,7 +9,7 @@ use pyo3::prelude::*;
 use serde::{Deserialize, Serialize};
 
 /// Covariance uncertainty representation of an objects state.
-#[pyclass(frozen, get_all, module = "kete")]
+#[pyclass(frozen, from_py_object, get_all, module = "kete")]
 #[derive(Clone, Debug, Deserialize, Serialize)]
 pub struct Covariance {
     /// Designation of the object

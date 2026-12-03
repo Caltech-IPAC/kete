@@ -23,7 +23,7 @@ use pyo3::prelude::*;
 /// center_id :
 ///     The SPICE kernel ID which defines the central reference point, defaults to the
 ///     Sun (10).
-#[pyclass(frozen, module = "kete", name = "State")]
+#[pyclass(frozen, from_py_object, module = "kete", name = "State")]
 #[derive(Clone, Debug)]
 pub struct PyState(pub prelude::State);
 

@@ -58,8 +58,11 @@ pub fn write_states_parquet(states: &[State], filename: &str) -> KeteResult<()> 
         "center".into(),
         states.iter().map(|state| state.center_id).collect_vec(),
     );
-    let mut df = DataFrame::new(vec![desigs, jd, x, y, z, vx, vy, vz, frame, center])
-        .expect("Failed to construct dataframe");
+    let mut df = DataFrame::new(
+        states.len(),
+        vec![desigs, jd, x, y, z, vx, vy, vz, frame, center],
+    )
+    .expect("Failed to construct dataframe");
     let file = File::create(filename).expect("could not create file");
     let _ = ParquetWriter::new(file)
         .finish(&mut df)
@@ -76,7 +79,7 @@ pub fn read_states_parquet(filename: &str) -> KeteResult<Vec<State>> {
     let mut dataframe = reader.finish().map_err(|_| {
         Error::IOError("Failed to read contents of file as a parquet table.".into())
     })?;
-    let dataframe = dataframe.as_single_chunk_par();
+    let dataframe = dataframe.rechunk_mut_par();
 
     // create all the iterators, these are all type dependant, so they get special cased
     let mut desig_iter = dataframe
@@ -84,7 +87,7 @@ pub fn read_states_parquet(filename: &str) -> KeteResult<Vec<State>> {
         .map_err(|_| Error::IOError("File doesn't contain the correct columns".into()))?
         .str()
         .expect("Designations are not all strings.")
-        .into_no_null_iter();
+        .no_null_iter();
 
     let mut frame_iter = dataframe
         .column("frame")
@@ -102,10 +105,12 @@ pub fn read_states_parquet(filename: &str) -> KeteResult<Vec<State>> {
 
     // the remaining columns are all floats, so here we make a vector of iterators of
     // floats
-    let mut state_iters = dataframe
-        .columns(["jd", "x", "y", "z", "vx", "vy", "vz"])
+    let mut state_iters = ["jd", "x", "y", "z", "vx", "vy", "vz"]
+        .into_iter()
+        .map(|name| dataframe.column(name))
+        .collect::<PolarsResult<Vec<_>>>()
         .map_err(|_| Error::IOError("File doesn't contain the correct columns".into()))?
-        .iter()
+        .into_iter()
         .map(|s| {
             s.f64()
                 .expect("state information is not all floats.")

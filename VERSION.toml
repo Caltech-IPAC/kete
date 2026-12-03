@@ -1,0 +1,15 @@
+version = "1.1.5"
+
+[[files]]
+file = "pyproject.toml"
+expr = 'version = "\(.*\)"'
+
+[[files]]
+file = "Cargo.toml"
+expr = 'version = "\(.*\)"'
+
+[[files]]
+file = "src/kete_core/Cargo.toml"
+expr = 'version = "\(.*\)"'
+
+[package]

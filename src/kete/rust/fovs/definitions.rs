@@ -9,7 +9,7 @@ use crate::{state::PyState, vector::Vector};
 /// Field of view of a WISE CMOS chip.
 /// Since all WISE CMOS see the same patch of sky, there is no differentiation
 /// of the individual wavelength bands.
-#[pyclass(module = "kete", frozen, name = "WiseCmos")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "WiseCmos")]
 #[derive(Clone, Debug)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct PyWiseCmos(pub fov::WiseCmos);
@@ -40,7 +40,7 @@ pub struct PyWiseCmos(pub fov::WiseCmos);
 ///     Which chip of the target band this represents.
 /// band :
 ///     Band, can be either 1 or 2 to represent NC1/NC2.
-#[pyclass(module = "kete", frozen, name = "NeosCmos")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "NeosCmos")]
 #[derive(Clone, Debug)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct PyNeosCmos(pub fov::NeosCmos);
@@ -142,20 +142,20 @@ pub struct PyNeosCmos(pub fov::NeosCmos);
 ///     Exposure number indicating where we are in the survey.
 /// band :
 ///     Band, can be either 1 or 2 to represent NC1/NC2.
-#[pyclass(module = "kete", frozen, name = "NeosVisit")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "NeosVisit")]
 #[derive(Clone, Debug)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct PyNeosVisit(pub fov::NeosVisit);
 
 /// Field of view of a Single ZTF chips/quad combination.
-#[pyclass(module = "kete", frozen, name = "ZtfCcdQuad")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "ZtfCcdQuad")]
 #[derive(Clone, Debug)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct PyZtfCcdQuad(pub fov::ZtfCcdQuad);
 
 /// Field of view of all 64 ZTF chips/quad combinations.
 /// This is a meta collection of individual ZTF CCD Quad FOVs.
-#[pyclass(module = "kete", frozen, name = "ZtfField", sequence)]
+#[pyclass(from_py_object, module = "kete", frozen, name = "ZtfField", sequence)]
 #[derive(Clone, Debug)]
 #[allow(clippy::upper_case_acronyms)]
 pub struct PyZtfField(pub fov::ZtfField);
@@ -178,7 +178,7 @@ pub struct PyZtfField(pub fov::ZtfField);
 ///     The longitudinal width of the rectangle in degrees.
 /// lat_width:
 ///     The latitudinal width of the rectangle in degrees.
-#[pyclass(module = "kete", frozen, name = "RectangleFOV")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "RectangleFOV")]
 #[derive(Clone, Debug)]
 pub struct PyGenericRectangle(pub fov::GenericRectangle);
 
@@ -194,7 +194,7 @@ pub struct PyGenericRectangle(pub fov::GenericRectangle);
 ///     The radius of the cone in degrees, from the center to the edge of the cone.
 /// observer :
 ///     The state of the observer.
-#[pyclass(module = "kete", frozen, name = "ConeFOV")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "ConeFOV")]
 #[derive(Clone, Debug)]
 pub struct PyGenericCone(pub fov::GenericCone);
 
@@ -206,7 +206,7 @@ pub struct PyGenericCone(pub fov::GenericCone);
 /// ----------
 /// observer :
 ///     State of the omniscient observer.
-#[pyclass(module = "kete", frozen, name = "OmniDirectionalFOV")]
+#[pyclass(from_py_object, module = "kete", frozen, name = "OmniDirectionalFOV")]
 #[derive(Clone, Debug)]
 pub struct PyOmniDirectional(pub fov::OmniDirectional);
 

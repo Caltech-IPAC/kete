@@ -16,6 +16,9 @@ done while at IPAC is of course owned by Caltech, but that additional
 work will be marked as owned by Dar Dahlen & future contributors.
 License will remain as BSD-3 Clause to simplify things.
 
+The development of the v2+ API has moved to [dahlend/kete](https://github.com/dahlend/kete).
+This repository is still under active maintenance for refining the v1 API.
+
 ## Introduction
 
 The kete tools are intended to enable the simulation of all-sky surveys of minor
@@ -30,10 +33,10 @@ MPC catalog at once, without having to do queries on specific objects. It has be
 used to simulate over 10 years of survey time for the NEO Surveyor mission using 10
 million main-belt and near-Earth asteroids.
 
-[Documentation](https://caltech-ipac.github.io/kete/)  
-   - [Examples](https://caltech-ipac.github.io/kete/auto_examples/index.html)
-   - [Tutorials](https://caltech-ipac.github.io/kete/tutorials/index.html)
+[Documentation](https://caltech-ipac.github.io/kete/)
 
+- [Examples](https://caltech-ipac.github.io/kete/auto_examples/index.html)
+- [Tutorials](https://caltech-ipac.github.io/kete/tutorials/index.html)
 
 https://github.com/user-attachments/assets/a48491d8-9c15-4659-9022-1767a3aa1e94
 
@@ -45,36 +48,36 @@ magnitude limit for the specific frame, then the object will flash light grey.
 This took about 50 minutes on a desktop computer to compute, and about 40 minutes
 to generate the movie.
 
-
-
-
 ## Installation
 
 Kete may be installed using pip:
 
-``` bash
-pip install kete
+```bash
+pip install git+https://github.com/Caltech-IPAC/kete
 ```
 
 ## Installation - From Source
 
 If kete is built from source, the rust compiler must be installed. Installation
-instructions may be found here: 
+instructions may be found here:
 
 https://www.rust-lang.org/learn/get-started
 
 Ensure that your Python is up to date, this code runs on Python 3.9+.
-``` bash
+
+```bash
 python --version
 ```
 
 Ensure that your pip is up to date, this should be at least version `22.0.0`.
-``` bash
+
+```bash
 pip --version
 ```
 
 This can be updated using:
-``` bash
+
+```bash
 python -m pip install "pip>=22.0.0" --upgrade
 pip install setuptools --upgrade
 ```
@@ -98,15 +101,19 @@ kete which enable conversion to the Equatorial frame and to various flavors of t
 Many operations in kete result in downloading various files. These files are cached
 automatically, the directory where this cache is stored may be set by setting the
 environment variable `KETE_CACHE_DIR`. The default directory is `~/.kete/`.
-``` bash
+
+```bash
 export KETE_CACHE_DIR="~/.kete/"
 ```
 
 ### Development
+
 If you plan on doing development, it is recommended to install with the following:
-``` bash
+
+```bash
 pip install '.[dev]'
 ```
+
 The `[dev]` in that line has pip install a number of optional dependencies which
 are useful for development. Including pytest and documentation tools.
 
@@ -114,24 +121,30 @@ are useful for development. Including pytest and documentation tools.
 
 In order for documentation to be built, some additional Python libraries are needed.
 These can be installed with:
-``` bash
+
+```bash
 pip install sphinx sphinx_gallery autodoc
 ```
+
 After this has been installed, the documentation can be built by running inside the
 kete directory.
-``` bash
+
+```bash
 (cd docs && make html && open html/index.html&)
 ```
+
 Once this has completed running, open the file `kete/docs/html/index.html` for access
 to the HTML documentation.
 
 To clean the previous docs build:
-``` bash
+
+```bash
 (cd docs && make clean)
 ```
 
 Documentation tests may be run with:
-``` bash
+
+```bash
 (cd docs && make doctest)
 ```
 
@@ -140,15 +153,17 @@ Documentation tests may be run with:
 Running tests require that the `pytest` and `pytest-cov` packages be installed.
 
 Open a terminal in the base of this folder and run the following command:
-``` bash
-pytest --cov-report term-missing --cov=kete   
+
+```bash
+pytest --cov-report term-missing --cov=kete
 ```
 
 Another coverage report type is HTML, this will generate a folder called `htmlcov`
 in the directory where the command was run, then you can open the `htmlcov/index.html`
 file. This is a user-friendly website representation of the code coverage.
-``` bash
-pytest --cov-report html --cov=kete   
+
+```bash
+pytest --cov-report html --cov=kete
 ```
 
 ### Running Tutorials
@@ -157,7 +172,7 @@ Tutorials are computationally expensive examples which are more indicative of ty
 expected use. Since these examples are so expensive to run, they are not run unless
 manually performed. A convenience python script has been provided to do just this.
 
-``` bash
+```bash
 cd docs
 python utils.py
 ```
@@ -167,14 +182,14 @@ python utils.py
 There are a test suite of micro-benchmarks in the rust backend of kete. These require
 `gnuplot` to be installed, and may be run using the following command:
 
-``` bash
+```bash
 cargo bench -p kete_core
 open target/criterion/report/index.html
 ```
 
 Additionally, Flamegraphs may be produced using the following:
 
-``` bash
+```bash
 cargo bench -p kete_core --bench propagation -- --profile-time=5
 cargo bench -p kete_core --bench spice -- --profile-time=5
 cargo bench -p kete_core --bench thermal -- --profile-time=5

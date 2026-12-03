@@ -20,7 +20,7 @@ use pyo3::PyResult;
 /// frame :
 ///     The frame of reference defining the coordinate frame of the vector, defaults
 ///     to ecliptic.
-#[pyclass(sequence, frozen, module = "kete")]
+#[pyclass(sequence, frozen, from_py_object, module = "kete")]
 #[derive(Clone, Debug)]
 pub struct Vector {
     /// X/Y/Z numbers of the vector

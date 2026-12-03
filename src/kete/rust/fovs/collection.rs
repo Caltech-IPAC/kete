@@ -37,7 +37,7 @@ impl FOVListLike {
 }
 
 /// A list of FOVs, which can be saved and loaded.
-#[pyclass(module = "kete", sequence)]
+#[pyclass(from_py_object, module = "kete", sequence)]
 #[derive(Debug, Clone)]
 pub struct FOVList(pub Vec<AllowedFOV>);
 
