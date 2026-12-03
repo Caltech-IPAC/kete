@@ -16,7 +16,8 @@ done while at IPAC is of course owned by Caltech, but that additional
 work will be marked as owned by Dar Dahlen & future contributors.
 License will remain as BSD-3 Clause to simplify things.
 
-The python package, `kete`, has moved all development to [dahlend/kete](https://github.com/dahlend/kete).
+The development of the v2+ API has moved to [dahlend/kete](https://github.com/dahlend/kete).
+This repository is still under active maintenance for refining the v1 API.
 
 ## Introduction
 
