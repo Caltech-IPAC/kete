@@ -27,7 +27,7 @@ use crate::{frame::PyFrames, vector::VectorLike};
 ///     Expected flux in the V-band using the HG model.
 /// magnitudes :
 ///     Magnitudes in the different bands if zero mags were available.
-#[pyclass(frozen, module = "kete.flux", name = "ModelResults")]
+#[pyclass(frozen, from_py_object, module = "kete.flux", name = "ModelResults")]
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct PyModelResults(pub kete_core::flux::ModelResults);
 
@@ -179,7 +179,7 @@ impl PyModelResults {
 ///     Emissivity of the object, defaults to `0.9`.
 /// zero_mags:
 ///     Optional - If zero mags are provided then magnitudes may be computed.
-#[pyclass(frozen, module = "kete.flux", name = "NeatmParams")]
+#[pyclass(frozen, from_py_object, module = "kete.flux", name = "NeatmParams")]
 #[derive(Clone, Debug)]
 pub struct PyNeatmParams(pub kete_core::flux::NeatmParams);
 
@@ -509,7 +509,7 @@ impl PyNeatmParams {
 ///     Emissivity of the object, defaults to `0.9`.
 /// zero_mags:
 ///     Optional - If zero mags are provided then magnitudes may be computed.
-#[pyclass(frozen, module = "kete.flux", name = "FrmParams")]
+#[pyclass(frozen, from_py_object, module = "kete.flux", name = "FrmParams")]
 #[derive(Clone, Debug)]
 pub struct PyFrmParams(pub kete_core::flux::FrmParams);
 

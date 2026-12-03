@@ -3,7 +3,7 @@ use kete_core::frames::*;
 use pyo3::prelude::*;
 
 /// Defined inertial frames supported by the python side of kete
-#[pyclass(frozen, eq, eq_int, name = "Frames", module = "kete")]
+#[pyclass(frozen, eq, eq_int, from_py_object, name = "Frames", module = "kete")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum PyFrames {
     /// Ecliptic Frame

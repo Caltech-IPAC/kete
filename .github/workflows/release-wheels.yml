@@ -39,6 +39,7 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
+          - "3.14"
         os:
           - macos-latest
     steps:
@@ -116,6 +117,7 @@ jobs:
           - "3.11"
           - "3.12"
           - "3.13"
+          - "3.14"
     steps:
       - name: Checkout
         uses: actions/checkout@v6
@@ -165,7 +167,7 @@ jobs:
 
       - name: Configure uv to use devpi
         run: |
-          devpi use -y https://pypi.neosdev.ipac.caltech.edu
+          devpi use -y https://devpi.apps.neoscluster.ipac.caltech.edu
           devpi login -y "$DEVPI_USER" --password '${{ secrets.DEVPI_PASS }}'
           devpi use --set-cfg --always-set-cfg yes --pip-set-trusted yes neos/stable
 
@@ -173,25 +175,25 @@ jobs:
         run: |
           uv sync
         env:
-          UV_INDEX: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_DEFAULT_INDEX: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_EXTRA_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_EXTRA_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_TRUSTED_HOST: "pypi.org pypi.neosdev.ipac.caltech.edu"
+          UV_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_DEFAULT_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_TRUSTED_HOST: "pypi.org devpi.apps.neoscluster.ipac.caltech.edu"
 
       - name: Build wheels
         run: |
           uv build --wheel
         env:
-          UV_INDEX: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_DEFAULT_INDEX: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_EXTRA_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_EXTRA_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_TRUSTED_HOST: "pypi.org pypi.neosdev.ipac.caltech.edu"
+          UV_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_DEFAULT_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_TRUSTED_HOST: "pypi.org devpi.apps.neoscluster.ipac.caltech.edu"
 
       - name: Upload wheels
         uses: actions/upload-artifact@v7
@@ -232,7 +234,7 @@ jobs:
           skip-existing: false
           user: ${{ env.DEVPI_USER }}
           password: ${{ secrets.DEVPI_PASS }}
-          repository-url: https://pypi.neosdev.ipac.caltech.edu/neos/stable/
+          repository-url: https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/
 
   build_docs:
     name: Build docs
@@ -291,7 +293,7 @@ jobs:
 
       - name: Configure uv to use devpi
         run: |
-          devpi use -y https://pypi.neosdev.ipac.caltech.edu
+          devpi use -y https://devpi.apps.neoscluster.ipac.caltech.edu
           devpi login -y "$DEVPI_USER" --password '${{ secrets.DEVPI_PASS }}'
           devpi use --set-cfg --always-set-cfg yes --pip-set-trusted yes neos/stable
 
@@ -299,13 +301,13 @@ jobs:
         run: |
           uv sync --all-groups --all-extras
         env:
-          UV_INDEX: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_DEFAULT_INDEX: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          UV_EXTRA_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_EXTRA_INDEX_URL: "https://pypi.neosdev.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_TRUSTED_HOST: "pypi.org pypi.neosdev.ipac.caltech.edu"
+          UV_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_DEFAULT_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          UV_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
+          PIP_TRUSTED_HOST: "pypi.org devpi.apps.neoscluster.ipac.caltech.edu"
 
       - name: Install dependencies
         run: |

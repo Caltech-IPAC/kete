@@ -36,15 +36,16 @@ use pyo3::prelude::*;
 ///     Accepts 'tdb', 'tai', 'utc', 'tcb', and 'tt', but they are converted to TDB
 ///     immediately.
 #[pyclass(frozen, module = "kete", name = "Time")]
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct PyTime(Time<TDB>);
 
-impl<'py> FromPyObject<'py> for PyTime {
-    fn extract_bound(ob: &Bound<'py, PyAny>) -> PyResult<Self> {
+impl<'a, 'py> FromPyObject<'a, 'py> for PyTime {
+    type Error = PyErr;
+    fn extract(ob: Borrowed<'a, 'py, PyAny>) -> PyResult<Self> {
         if let Ok(jd) = ob.extract::<f64>() {
             return Ok(PyTime(Time::new(jd)));
         }
-        Ok(PyTime(ob.downcast_exact::<PyTime>()?.get().0))
+        Ok(PyTime(ob.cast_exact::<PyTime>()?.get().0))
     }
 }
 
