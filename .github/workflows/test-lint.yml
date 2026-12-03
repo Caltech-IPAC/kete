@@ -39,13 +39,13 @@ jobs:
           - ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Cache downloaded files
         id: cache-kete
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         env:
           cache-name: cache-kete
         with:
@@ -76,7 +76,7 @@ jobs:
           cache-key: ${{ runner.os }}-stable
 
       - name: Install uv and set the Python version
-        uses: astral-sh/setup-uv@v8.1.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python }}
           activate-environment: true
@@ -87,7 +87,7 @@ jobs:
           uv sync --all-groups --all-extras
 
       - name: Check formatting with ruff
-        uses: astral-sh/ruff-action@v4.0.0
+        uses: astral-sh/ruff-action@v4.1.0
         with:
           args: "format --check --diff"
 
@@ -110,13 +110,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
       - name: Cache downloaded files
         id: cache-kete
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         env:
           cache-name: cache-kete
         with:
@@ -147,7 +147,7 @@ jobs:
           cache-key: ${{ runner.os }}-stable
 
       - name: Install uv and set the Python version
-        uses: astral-sh/setup-uv@v8.1.0
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ matrix.python }}
           activate-environment: true
