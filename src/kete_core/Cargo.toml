@@ -16,7 +16,6 @@ chrono = "^0.4.45"
 crossbeam = "^0.8.5"
 directories = "^6.0"
 itertools = "^0.15.0"
-kdtree = "^0.8.1"
 lazy_static = "^1.5.1"
 nalgebra = { version = "^0.35.0" }
 polars = { version = "0.55.2", optional = true, features = [
