@@ -16,6 +16,8 @@ on:
 env:
   DEVPI_USER: github
   KETE_KERNEL_VERSION: v1
+  RUSTFLAGS: "-D warnings"
+  RUSTDOCFLAGS: "-D warnings"
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
@@ -103,13 +105,10 @@ jobs:
 
   build_linux:
     name: Build wheel for python ${{ matrix.python }} on internal runner
-    runs-on: self-hosted
-    permissions:
-      id-token: write
-      contents: read
+    runs-on: kete-arc-runners
+    container: quay.io/pypa/manylinux_2_28_x86_64
     timeout-minutes: 30
     strategy:
-      # Ensure that a wheel builder finishes even if another fails
       fail-fast: false
       matrix:
         python:
@@ -120,6 +119,8 @@ jobs:
           - "3.13"
           - "3.14"
           - "3.15"
+    env:
+      DEVPI: https://devpi.devpi.svc:8443/neos/stable
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -136,19 +137,11 @@ jobs:
           # between runs. So there is no need to a changing name.
           key: kete-cache
 
-      - name: Check cache
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Check if the cache was populated. If not, grab it from the OCI container.
+      - name: Trust the cluster service CA (devpi's in-cluster cert)
         run: |
-          if [[ ! -d "$HOME/.kete/kernels" ]]; then
-            rm -rf "$HOME/.kete"
-            gh release download "kete-kernels-$KETE_KERNEL_VERSION" --repo ${{ github.repository }} --dir "$HOME/.kete"
-            cd "$HOME/.kete"
-            sha256sum -c kete-kernels.tar.gz.sha256
-            tar -xzf kete-kernels.tar.gz
-          fi
+          cat /etc/pki/tls/certs/ca-bundle.crt \
+              /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt > "$RUNNER_TEMP/ca.pem"
+          echo "SSL_CERT_FILE=$RUNNER_TEMP/ca.pem" >> "$GITHUB_ENV"
 
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
@@ -163,39 +156,9 @@ jobs:
           activate-environment: true
           ignore-nothing-to-cache: true
 
-      - name: Install devpi
-        run: |
-          uv tool install devpi-client
-
-      - name: Configure uv to use devpi
-        run: |
-          devpi use -y https://devpi.apps.neoscluster.ipac.caltech.edu
-          devpi login -y "$DEVPI_USER" --password '${{ secrets.DEVPI_PASS }}'
-          devpi use --set-cfg --always-set-cfg yes --pip-set-trusted yes neos/stable
-
-      - name: Install dependencies
-        run: |
-          uv sync
+      - run: uv build --wheel
         env:
-          UV_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_DEFAULT_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_TRUSTED_HOST: "pypi.org devpi.apps.neoscluster.ipac.caltech.edu"
-
-      - name: Build wheels
-        run: |
-          uv build --wheel
-        env:
-          UV_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_DEFAULT_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_TRUSTED_HOST: "pypi.org devpi.apps.neoscluster.ipac.caltech.edu"
+          UV_DEFAULT_INDEX: ${{ env.DEVPI }}/+simple/
 
       - name: Upload wheels
         uses: actions/upload-artifact@v7
@@ -204,21 +167,15 @@ jobs:
           path: ./dist/*.whl
           if-no-files-found: error
 
-      - name: Remove local configuration changes
-        run: |
-          rm -f ~/.config/pip/pip.conf
-          rm -f ~/.config/uv/uv.toml
-          rm -f ~/.pydistutils.cfg
-          rm -f ~/.buildout/default.cfg
-
   publish-to-pypi:
     name: Publish Kete to PyPI
     needs:
       - build_wheels
       - build_linux
-    runs-on: self-hosted
-    permissions:
-      id-token: write
+    runs-on: kete-arc-runners
+    container: ghcr.io/astral-sh/uv:bookworm
+    env:
+      DEVPI: https://devpi.devpi.svc:8443/neos/stable
     steps:
       - name: Download all the dists
         uses: actions/download-artifact@v8
@@ -227,25 +184,25 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Publish to PyPI
-        uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          verbose: true
-          print-hash: true
-          attestations: false
-          skip-existing: false
-          user: ${{ env.DEVPI_USER }}
-          password: ${{ secrets.DEVPI_PASS }}
-          repository-url: https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/
+      - name: Publish to devpi
+        run: |
+          cat /etc/ssl/certs/ca-certificates.crt \
+              /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt > "$RUNNER_TEMP/ca.pem"
+          SSL_CERT_FILE="$RUNNER_TEMP/ca.pem" uv publish --publish-url "$DEVPI/" dist/*
+        env:
+          UV_PUBLISH_USERNAME: ${{ env.DEVPI_USER }}
+          UV_PUBLISH_PASSWORD: ${{ secrets.DEVPI_PASS }}
 
   build_docs:
     name: Build docs
-    runs-on: self-hosted
+    runs-on: kete-arc-runners
+    container: ghcr.io/astral-sh/uv:bookworm
     needs: [publish-to-pypi]
-    permissions:
-      id-token: write
-      contents: read
     timeout-minutes: 30
+    env:
+      UV_PYTHON: "3.13"
+      DEVPI: https://devpi.devpi.svc:8443/neos/stable
+      UV_DEFAULT_INDEX: https://devpi.devpi.svc:8443/neos/stable/+simple/
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -262,54 +219,18 @@ jobs:
           # between runs. So there is no need to a changing name.
           key: kete-cache
 
-      - name: Check cache
-        shell: bash
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        # Check if the cache was populated. If not, grab it from the OCI container.
+      - name: Trust the cluster service CA (devpi's in-cluster cert)
         run: |
-          if [[ ! -d "$HOME/.kete/kernels" ]]; then
-            rm -rf "$HOME/.kete"
-            gh release download "kete-kernels-$KETE_KERNEL_VERSION" --repo ${{ github.repository }} --dir "$HOME/.kete"
-            cd "$HOME/.kete"
-            sha256sum -c kete-kernels.tar.gz.sha256
-            tar -xzf kete-kernels.tar.gz
-          fi
+          cat /etc/ssl/certs/ca-certificates.crt \
+              /var/run/secrets/kubernetes.io/serviceaccount/service-ca.crt > "$RUNNER_TEMP/ca.pem"
+          echo "SSL_CERT_FILE=$RUNNER_TEMP/ca.pem" >> "$GITHUB_ENV"
+          echo "REQUESTS_CA_BUNDLE=$RUNNER_TEMP/ca.pem" >> "$GITHUB_ENV"
 
       - name: Set up Rust
         uses: actions-rust-lang/setup-rust-toolchain@v1
         with:
           toolchain: stable
           cache-key: ${{ runner.os }}-stable
-
-      - name: Install uv and set the Python version
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          python-version: "3.13"
-          activate-environment: true
-          ignore-nothing-to-cache: true
-
-      - name: Install devpi
-        run: |
-          uv tool install devpi-client
-
-      - name: Configure uv to use devpi
-        run: |
-          devpi use -y https://devpi.apps.neoscluster.ipac.caltech.edu
-          devpi login -y "$DEVPI_USER" --password '${{ secrets.DEVPI_PASS }}'
-          devpi use --set-cfg --always-set-cfg yes --pip-set-trusted yes neos/stable
-
-      - name: Install dependencies
-        run: |
-          uv sync --all-groups --all-extras
-        env:
-          UV_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_DEFAULT_INDEX: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          UV_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_EXTRA_INDEX_URL: "https://devpi.apps.neoscluster.ipac.caltech.edu/neos/stable/+simple/"
-          PIP_TRUSTED_HOST: "pypi.org devpi.apps.neoscluster.ipac.caltech.edu"
 
       - name: Install dependencies
         run: |
@@ -319,7 +240,6 @@ jobs:
         run: |
           cargo doc -p kete_core --no-deps --release
 
-      # Build documentation and push artifact
       - name: Build Docs
         run: |
           cd docs
@@ -327,15 +247,14 @@ jobs:
           make doctest
           make html
 
-      - name: Fix permissions
-        run: |
-          chmod -c -R +rX "docs/" | while read line; do
-            echo "::warning title=Invalid file permissions automatically fixed::$line"
-          done
-
       - name: Upload docs
         run: |
           read -r package_name package_version < <(uv version)
           cd docs
-          zip -rz "${package_name}-${package_version}.doc.zip" html/*
+          uv run python -m zipfile -c "${package_name}-${package_version}.doc.zip" html/
+          devpi() { uvx --from devpi-client devpi "$@"; }
+          devpi use "$DEVPI"
+          devpi login "$DEVPI_USER" --password "$DEVPI_PASS"
           devpi upload "${package_name}-${package_version}.doc.zip"
+        env:
+          DEVPI_PASS: ${{ secrets.DEVPI_PASS }}
